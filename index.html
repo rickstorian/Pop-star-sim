@@ -1,1 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARLIFE // Y2K Pop Star Sim</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff2e93;
+      --cyan: #00d4ff;
+      --lime: #b8ff00;
+      --chrome: linear-gradient(135deg, #ffffff 0%, #e5e7f5 45%, #c7cbe3 55%, #ffffff 100%);
+    }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: radial-gradient(circle at 15% 10%, #ffd6ec 0%, #e8f4ff 45%, #f5e1ff 100%);
+      color: #161029;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display { font-family: 'Syne', sans-serif; }
+    .y2k-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 24px rgba(105, 41, 145, 0.12), inset 0 1px 0 rgba(255,255,255,0.9);
+      border-radius: 20px;
+    }
+    .y2k-chrome {
+      background: var(--chrome);
+      border: 1.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(22, 16, 41, 0.12);
+    }
+    .y2k-btn {
+      background: linear-gradient(180deg, #ff63b1 0%, #ff2e93 100%);
+      color: white;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(255, 46, 147, 0.35), inset 0 2px 3px rgba(255,255,255,0.45);
+      transition: transform 0.1s ease;
+    }
+    .y2k-btn:active { transform: scale(0.96); }
+    .y2k-btn-cyan {
+      background: linear-gradient(180deg, #4ce2ff 0%, #00b8e6 100%);
+      color: #0b192c;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(0, 184, 230, 0.3), inset 0 2px 3px rgba(255,255,255,0.55);
+    }
+    .badge-gloss {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe6f3 100%);
+      border: 1.5px solid #ff94c8;
+    }
+    .nav-active {
+      background: linear-gradient(180deg, #ff5aa8 0%, #ff2e93 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 46, 147, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24">
 
+  <!-- SETUP MODAL -->
+  <div id="setup-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background: radial-gradient(circle at 20% 20%, #ffb3da 0%, #c8e8ff 50%, #ebd1ff 100%);">
+    <div class="y2k-card w-full max-w-md p-6 my-auto">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase y2k-chrome text-pink-600 mb-2">✦ Issue 01 // Debut ✦</span>
+        <h1 class="font-display text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-cyan-500">STARLIFE</h1>
+        <p class="text-xs text-slate-600 mt-1">Build your pop star era. Rule the Hot 100. Survive the drama.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Stage Name</label>
+          <input id="setup-name" type="text" placeholder="e.g. Velvet, Kade, Nova..." class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 bg-white/90 focus:outline-none focus:border-pink-500 font-bold text-slate-800" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Artist Archetype</label>
+          <div id="archetype-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <button onclick="startGame()" class="w-full py-3.5 rounded-2xl font-display font-bold text-lg tracking-wide y2k-btn">
+          LAUNCH DEBUT ✦
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HUD -->
+  <header id="hud" class="hidden sticky top-0 z-30 px-3 pt-3 pb-2">
+    <div class="y2k-card max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-extrabold text-white text-sm shrink-0 shadow-md border-2 border-white" style="background: linear-gradient(135deg, #ff2e93, #00d4ff);" id="hud-avatar">★</div>
+        <div class="min-w-0">
+          <div class="font-display font-extrabold text-sm leading-tight truncate" id="hud-name">Artist</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-pink-600">
+            <span id="hud-week">Wk 1</span>
+            <span>•</span>
+            <span id="hud-ap" class="text-cyan-600">3 AP</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="px-2.5 py-1 rounded-full y2k-chrome text-xs font-bold text-emerald-700" id="hud-money">$15k</div>
+        <button onclick="advanceWeek()" class="px-3 py-1.5 rounded-full text-xs font-extrabold y2k-btn">NEXT WK ▸</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app-content" class="hidden max-w-lg mx-auto px-3 pt-2 space-y-3">
+
+    <!-- TAB: HOME -->
+    <section id="tab-home" class="space-y-3">
+      <div class="y2k-card p-4 relative overflow-hidden">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="home-archetype" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider badge-gloss text-pink-600">Archetype</span>
+            <h2 id="home-era" class="font-display text-xl font-extrabold mt-1">Pre-Debut Era</h2>
+            <p id="home-status" class="text-xs text-slate-600">No active single on the charts yet.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Fame</div>
+            <div id="home-fame" class="font-display text-2xl font-extrabold text-pink-600">12</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="bg-pink-50/90 border border-pink-100 rounded-xl p-2 text-center">
+            <div class="text-[10px] font-bold uppercase text-pink-500">Stans</div>
+            <div id="home-stans" class="font-bold text-sm text-slate-800">1.2k</div>
+          </div>
+          <div class="bg-cyan-50/90 border border-cyan-100 rounded-xl p-2 text-center">
+            <div class="text-[10px] font-bold uppercase text-cyan-600">Critics</div>
+            <div id="home-critics" class="font-bold text-sm text-slate-800">50</div>
+          </div>
+          <div class="bg-purple-50/90 border border-purple-100 rounded-xl p-2 text-center">
+            <div class="text-[10px] font-bold uppercase text-purple-600">Energy</div>
+            <div id="home-energy" class="font-bold text-sm text-slate-800">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="y2k-card p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700">Weekly Moves</h3>
+          <span class="text-[11px] font-bold text-pink-600">1 AP each</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickAction('promo')" class="p-3 rounded-2xl text-left bg-gradient-to-br from-pink-50 to-white border-2 border-pink-200 active:scale-95 transition">
+            <div class="font-bold text-sm text-pink-600">Viral TikTok / Reel</div>
+            <div class="text-[11px] text-slate-500">+Stans & chart boost</div>
+          </button>
+          <button onclick="quickAction('interview')" class="p-3 rounded-2xl text-left bg-gradient-to-br from-cyan-50 to-white border-2 border-cyan-200 active:scale-95 transition">
+            <div class="font-bold text-sm text-cyan-700">Press Interview</div>
+            <div class="text-[11px] text-slate-500">+Fame or messy quote</div>
+          </button>
+          <button onclick="quickAction('appearance')" class="p-3 rounded-2xl text-left bg-gradient-to-br from-purple-50 to-white border-2 border-purple-200 active:scale-95 transition">
+            <div class="font-bold text-sm text-purple-700">Club / Brand Gig</div>
+            <div class="text-[11px] text-slate-500">+$3k–$8k cash</div>
+          </button>
+          <button onclick="quickAction('rest')" class="p-3 rounded-2xl text-left bg-gradient-to-br from-emerald-50 to-white border-2 border-emerald-200 active:scale-95 transition">
+            <div class="font-bold text-sm text-emerald-700">Vocal Rest & Spa</div>
+            <div class="text-[11px] text-slate-500">+30% Energy</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- STAN FEED -->
+      <div class="y2k-card p-4">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-2">✦ Pop Base / Stan Feed</h3>
+        <div id="feed-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- TAB: STUDIO -->
+    <section id="tab-studio" class="hidden space-y-3">
+      <div class="y2k-card p-4">
+        <h2 class="font-display text-lg font-extrabold text-pink-600">Record New Single</h2>
+        <p class="text-xs text-slate-500 mb-3">Drop a single to enter the Hot 100. Costs 1 AP & $2,500 studio fee.</p>
+        <div class="space-y-2.5">
+          <input id="single-title" type="text" placeholder="Song title (e.g. Neon Heartbreak)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-200 bg-white font-bold text-sm focus:outline-none focus:border-pink-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="single-genre" class="px-3 py-2.5 rounded-xl border-2 border-cyan-200 bg-white text-xs font-bold">
+              <option value="Pop">Glossy Pop</option>
+              <option value="Hyperpop">Hyperpop</option>
+              <option value="R&B">R&B</option>
+              <option value="Alt-Pop">Alt-Pop</option>
+              <option value="Dance">Dance / Club</option>
+            </select>
+            <select id="single-collab" class="px-3 py-2.5 rounded-xl border-2 border-purple-200 bg-white text-xs font-bold">
+              <option value="Solo">Solo Track</option>
+              <option value="Rival">Collab: Kairo ($5k)</option>
+              <option value="Indie">Collab: Vesper ($3k)</option>
+              <option value="Rap">Collab: Lil Jett ($8k)</option>
+            </select>
+          </div>
+          <button onclick="releaseSingle()" class="w-full py-3 rounded-xl font-display font-bold text-sm y2k-btn">DROP SINGLE ✦</button>
+        </div>
+      </div>
+
+      <div class="y2k-card p-4">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-2">Start New Era</h3>
+        <div class="flex gap-2">
+          <input id="era-name" type="text" placeholder="Era name (e.g. Chrome Summer)" class="flex-1 px-3 py-2 rounded-xl border-2 border-purple-200 bg-white text-xs font-bold focus:outline-none focus:border-purple-500" />
+          <button onclick="startNewEra()" class="px-4 py-2 rounded-xl text-xs font-extrabold y2k-btn-cyan">SET ERA</button>
+        </div>
+      </div>
+
+      <div class="y2k-card p-4">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-2">Your Discography</h3>
+        <div id="disco-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CHARTS & TOURS -->
+    <section id="tab-charts" class="hidden space-y-3">
+      <div class="y2k-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-display text-lg font-extrabold text-pink-600">Hot 100 Top 10</h2>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full y2k-chrome">Weekly</span>
+        </div>
+        <div id="chart-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="y2k-card p-4">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-2">Live Touring</h3>
+        <div id="tour-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CAREER -->
+    <section id="tab-career" class="hidden space-y-3">
+      <div class="y2k-card p-4">
+        <h2 class="font-display text-lg font-extrabold text-purple-600 mb-2">Level Up Skills</h2>
+        <p class="text-xs text-slate-500 mb-3">1 AP per training session.</p>
+        <div id="skills-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="y2k-card p-4">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 mb-2">✦ Plaques & Awards</h3>
+        <div id="trophy-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="y2k-card p-4 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-xs text-slate-700">Reset Save Data</div>
+          <div class="text-[10px] text-slate-500">Start a brand-new artist</div>
+        </div>
+        <button onclick="resetGame()" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold text-slate-700">Reset</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- EVENT MODAL -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="y2k-card w-full max-w-sm p-5">
+      <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-pink-100 text-pink-600 mb-2">Breaking Drama</span>
+      <h3 id="event-title" class="font-display text-xl font-extrabold text-slate-900 mb-1.5">Event Title</h3>
+      <p id="event-desc" class="text-sm text-slate-600 mb-4">Description</p>
+      <div id="event-choices" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 p-3 pb-5 pointer-events-none">
+    <div class="y2k-card max-w-lg mx-auto p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-active py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center"><span>Home</span></button>
+      <button onclick="switchTab('studio')" id="nav-studio" class="py-2 rounded-2xl text-xs font-extrabold text-slate-600 flex flex-col items-center"><span>Studio</span></button>
+      <button onclick="switchTab('charts')" id="nav-charts" class="py-2 rounded-2xl text-xs font-extrabold text-slate-600 flex flex-col items-center"><span>Charts</span></button>
+      <button onclick="switchTab('career')" id="nav-career" class="py-2 rounded-2xl text-xs font-extrabold text-slate-600 flex flex-col items-center"><span>Career</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const ARCHETYPES = [
+      { id: 'Lipsyncer', label: 'Lipsyncer', desc: 'High Stage/Visuals, weak Vocals. Big scandal risk.', bonus: { visuals: 3, stage: 3, vocals: 0, pr: 2, writing: 1 }, money: 18000, critics: 35, stans: 2200 },
+      { id: 'Industry Plant', label: 'Industry Plant', desc: 'Huge label cash & radio push, lower critic trust.', bonus: { visuals: 2, stage: 2, vocals: 2, pr: 3, writing: 1 }, money: 45000, critics: 30, stans: 1500 },
+      { id: 'Influencer', label: 'Influencer', desc: 'Starts with huge Stan Base & viral reach.', bonus: { visuals: 3, stage: 1, vocals: 1, pr: 3, writing: 1 }, money: 22000, critics: 38, stans: 4500 },
+      { id: 'Anti-Industry', label: 'Anti-Industry', desc: 'High Writing/Critics, scrappy starting cash.', bonus: { visuals: 1, stage: 1, vocals: 3, pr: 0, writing: 4 }, money: 8000, critics: 72, stans: 1100 }
+    ];
+
+    const RIVALS = [
+      { artist: 'Mila Chrome', song: 'Plastic Tears', base: 86 },
+      { artist: 'Kairo', song: 'Midnight 405', base: 92 },
+      { artist: 'Dahlia', song: 'Velvet Lies', base: 79 },
+      { artist: 'Jett Lux', song: 'Flip Phone', base: 74 },
+      { artist: 'Siren', song: 'Afterparty', base: 88 },
+      { artist: 'Nova', song: 'Cybercrush', base: 70 },
+      { artist: 'Bex', song: 'Drama Club', base: 68 },
+      { artist: 'Trey V', song: 'Low Rise', base: 76 },
+      { artist: 'Vesper', song: 'Static Bloom', base: 65 }
+    ];
+
+    const EVENTS = [
+      {
+        title: 'Live Mic Fail!',
+        desc: 'Your backtrack cut out mid-chorus on a televised stage. Stan Twitter is watching.',
+        choices: [
+          { text: 'Sing live anyway (Vocals check)', fn: s => {
+            if (s.skills.vocals >= 4) { s.fame += 8; s.critics = clamp(s.critics + 10); s.stans += 2500; return 'You actually belted it! Clips hit 12M views.'; }
+            s.critics = clamp(s.critics - 8); s.stans = Math.max(200, s.stans - 600); return 'Your voice cracked horribly. You are a meme now.';
+          }},
+          { text: 'Laugh it off & dance hard', fn: s => { s.fame += 4; s.stans += 1200; return 'Iconic recovery. Stans called it camp.'; } }
+        ]
+      },
+      {
+        title: 'Demo Leaked Early',
+        desc: 'An unfinished track from your next era just leaked on forums.',
+        choices: [
+          { text: 'Rush-drop it tonight', fn: s => { s.stans += 1800; s.money += 4000; return 'Chaotic launch, but fans ate it up.'; } },
+          { text: 'Blame your label publicly', fn: s => { s.critics = clamp(s.critics + 6); s.fame += 5; return 'Messy quote went viral. Sympathy streams up!'; } }
+        ]
+      },
+      {
+        title: 'Rival Throws Shade',
+        desc: 'Kairo hinted in a magazine interview that your music sounds "algorithmic."',
+        choices: [
+          { text: 'Subtweet with a harsher clapback', fn: s => { s.fame += 7; s.stans += 2000; s.critics = clamp(s.critics - 4); return 'Feud of the month! Everyone is tuning in.'; } },
+          { text: 'Play it cool & unbothered', fn: s => { s.critics = clamp(s.critics + 7); return 'Classy move. Critics praised your maturity.'; } }
+        ]
+      }
+    ];
+
+    const TOURS = [
+      { id: 'club', name: 'Local Club Run', reqFame: 0, pay: 12000, energy: 25, desc: 'Intimate sweaty crowds.' },
+      { id: 'theater', name: 'Y2K Theater Tour', reqFame: 30, pay: 35000, energy: 35, desc: 'Sold-out mid-size venues.' },
+      { id: 'arena', name: 'Glitter Arena Tour', reqFame: 60, pay: 95000, energy: 45, desc: 'Full pyro & viral moments.' },
+      { id: 'stadium', name: 'World Stadium Era', reqFame: 85, pay: 250000, energy: 55, desc: 'Legendary pop icon status.' }
+    ];
+
+    let state = null;
+    let selectedArchetype = ARCHETYPES[0].id;
+
+    function clamp(v, min = 0, max = 100) { return Math.max(min, Math.min(max, v)); }
+    function fmt(n) { return n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(1)+'k' : n; }
+
+    function initSetup() {
+      const saved = localStorage.getItem('starlife_save_v1');
+      if (saved) {
+        state = JSON.parse(saved);
+        showGame();
+        return;
+      }
+      const grid = document.getElementById('archetype-grid');
+      grid.innerHTML = ARCHETYPES.map(a => `
+        <button onclick="pickArch('${a.id}')" id="arch-${a.id}" class="p-2.5 rounded-xl border-2 text-left transition ${a.id === selectedArchetype ? 'border-pink-500 bg-pink-50' : 'border-slate-200 bg-white/80'}">
+          <div class="font-bold text-xs text-slate-900">${a.label}</div>
+          <div class="text-[10px] text-slate-500 leading-tight mt-0.5">${a.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    function pickArch(id) {
+      selectedArchetype = id;
+      ARCHETYPES.forEach(a => {
+        const el = document.getElementById('arch-' + a.id);
+        el.className = `p-2.5 rounded-xl border-2 text-left transition ${a.id === id ? 'border-pink-500 bg-pink-50' : 'border-slate-200 bg-white/80'}`;
+      });
+    }
+
+    function startGame() {
+      const name = (document.getElementById('setup-name').value || '').trim() || 'Vela';
+      const arch = ARCHETYPES.find(a => a.id === selectedArchetype);
+      state = {
+        name,
+        archetype: arch.id,
+        week: 1,
+        ap: 3,
+        money: arch.money,
+        fame: 12,
+        stans: arch.stans,
+        critics: arch.critics,
+        energy: 100,
+        era: 'Debut Era',
+        skills: { vocals: arch.bonus.vocals + 1, stage: arch.bonus.stage + 1, writing: arch.bonus.writing + 1, pr: arch.bonus.pr + 1, visuals: arch.bonus.visuals + 1 },
+        singles: [],
+        trophies: ['Debut Signed'],
+        feed: [`@popbase: ${name} (${arch.id}) just signed their first deal. Watching closely 👀`]
+      };
+      save();
+      showGame();
+    }
+
+    function showGame() {
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('app-content').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      render();
+    }
+
+    function save() { localStorage.setItem('starlife_save_v1', JSON.stringify(state)); }
+
+    function addFeed(msg) {
+      state.feed.unshift(msg);
+      if (state.feed.length > 20) state.feed.pop();
+    }
+
+    function switchTab(tab) {
+      ['home', 'studio', 'charts', 'career'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('nav-' + t);
+        if (t === tab) {
+          btn.classList.add('nav-active');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('nav-active');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      render();
+    }
+
+    function quickAction(type) {
+      if (state.ap <= 0) return alert('Out of AP! Hit NEXT WK to continue.');
+      if (type !== 'rest' && state.energy < 15) return alert('Too exhausted! Take a Vocal Rest.');
+      state.ap--;
+      if (type === 'promo') {
+        const gain = Math.round(400 + state.skills.visuals * 350 + Math.random() * 800);
+        state.stans += gain;
+        state.energy = clamp(state.energy - 12);
+        state.singles.forEach(s => { if (s.weeks <= 8) s.score += 6; });
+        addFeed(`@charts: ${state.name}'s latest clip is trending (+${fmt(gain)} new stans).`);
+      } else if (type === 'interview') {
+        state.energy = clamp(state.energy - 10);
+        if (Math.random() < 0.7) {
+          state.fame += 3; state.critics = clamp(state.critics + 3);
+          addFeed(`@magazine: ${state.name} nailed their press stop—very charismatic.`);
+        } else {
+          state.fame += 5; state.critics = clamp(state.critics - 4);
+          addFeed(`@popdrama: ${state.name} said something unhinged in an interview... everyone's talking.`);
+        }
+      } else if (type === 'appearance') {
+        const pay = 3000 + Math.round(state.fame * 80 + Math.random() * 2500);
+        state.money += pay; state.energy = clamp(state.energy - 18);
+        addFeed(`@update: ${state.name} pocketed $${fmt(pay)} from a surprise club appearance.`);
+      } else if (type === 'rest') {
+        state.energy = clamp(state.energy + 30);
+        addFeed(`@updates: ${state.name} took a spa day to protect their voice.`);
+      }
+      save(); render();
+    }
+
+    function releaseSingle() {
+      if (state.ap <= 0) return alert('Out of AP! Hit NEXT WK.');
+      const title = (document.getElementById('single-title').value || '').trim();
+      if (!title) return alert('Give your single a title!');
+      const genre = document.getElementById('single-genre').value;
+      const collab = document.getElementById('single-collab').value;
+      const collabCost = collab === 'Rival' ? 5000 : collab === 'Indie' ? 3000 : collab === 'Rap' ? 8000 : 0;
+      const totalCost = 2500 + collabCost;
+      if (state.money < totalCost) return alert(`Need $${totalCost.toLocaleString()} to release this!`);
+
+      state.money -= totalCost;
+      state.ap--;
+      const baseScore = 40 + state.skills.writing * 5 + state.skills.vocals * 3 + state.fame * 0.4 + (collab !== 'Solo' ? 12 : 0) + Math.random() * 20;
+      const song = { title, genre, collab, score: Math.round(baseScore), weeks: 1, peak: 100 };
+      state.singles.unshift(song);
+      state.fame += 4;
+      state.stans += Math.round(1000 + state.skills.pr * 300);
+      addFeed(`@newmusic: ${state.name} dropped "${title}" (${genre})${collab !== 'Solo' ? ' feat. ' + collab : ''}!`);
+      document.getElementById('single-title').value = '';
+      save(); switchTab('charts');
+    }
+
+    function startNewEra() {
+      const name = (document.getElementById('era-name').value || '').trim();
+      if (!name) return;
+      state.era = name;
+      addFeed(`@popbase: ${state.name} officially announced a new era: "${name}" ✨`);
+      document.getElementById('era-name').value = '';
+      save(); render();
+    }
+
+    function runTour(id) {
+      const t = TOURS.find(x => x.id === id);
+      if (state.ap <= 0) return alert('Out of AP! Hit NEXT WK.');
+      if (state.fame < t.reqFame) return alert(`Need ${t.reqFame} Fame to book this tour.`);
+      if (state.energy < t.energy) return alert('Not enough Energy! Rest up first.');
+      state.ap--;
+      state.energy = clamp(state.energy - t.energy);
+      state.money += t.pay;
+      state.fame += 6;
+      state.stans += Math.round(t.pay / 10);
+      if (!state.trophies.includes(t.name)) state.trophies.push(t.name);
+      addFeed(`@touring: ${state.name} wrapped ${t.name} (+$${fmt(t.pay)} gross)!`);
+      save(); render();
+    }
+
+    function trainSkill(key) {
+      if (state.ap <= 0) return alert('Out of AP! Hit NEXT WK.');
+      if (state.skills[key] >= 10) return alert('Skill maxed!');
+      state.ap--;
+      state.skills[key]++;
+      addFeed(`@studio: ${state.name} leveled up ${key.toUpperCase()} to Lv ${state.skills[key]}!`);
+      save(); render();
+    }
+
+    function advanceWeek() {
+      state.week++;
+      state.ap = 3;
+      state.energy = clamp(state.energy + 10);
+
+      // Update singles
+      state.singles.forEach(s => {
+        s.weeks++;
+        s.score = Math.max(10, s.score - (4 + Math.random() * 5));
+      });
+      const chart = buildChart();
+      const myTop = chart.find(c => c.isMe);
+      if (myTop && myTop.rank === 1 && !state.trophies.includes('Hot 100 #1')) {
+        state.trophies.push('Hot 100 #1');
+        state.money += 15000;
+        addFeed(`@billboard: "${myTop.song}" by ${state.name} hit #1 ON THE HOT 100! 🏆`);
+      }
+
+      // Passive royalties
+      const royalties = Math.round(state.singles.reduce((a, s) => a + s.score * 35, 0));
+      if (royalties > 0) state.money += royalties;
+
+      // Random event 45% chance
+      if (Math.random() < 0.45) showEvent(EVENTS[Math.floor(Math.random() * EVENTS.length)]);
+
+      save(); render();
+    }
+
+    function showEvent(ev) {
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = ev.desc;
+      document.getElementById('event-choices').innerHTML = ev.choices.map((c, i) =>
+        `<button onclick="pickEvent(${EVENTS.indexOf(ev)}, ${i})" class="w-full py-2.5 px-3 rounded-xl text-left text-xs font-bold border-2 border-pink-200 bg-pink-50 hover:bg-pink-100">${c.text}</button>`
+      ).join('');
+      document.getElementById('event-modal').classList.remove('hidden');
+    }
+
+    function pickEvent(evIdx, chIdx) {
+      const outcome = EVENTS[evIdx].choices[chIdx].fn(state);
+      addFeed(`@drama: ${outcome}`);
+      document.getElementById('event-modal').classList.add('hidden');
+      save(); render();
+    }
+
+    function buildChart() {
+      const entries = RIVALS.map(r => ({
+        artist: r.artist, song: r.song, score: r.base + (Math.sin(state.week + r.base) * 8), isMe: false
+      }));
+      state.singles.slice(0, 3).forEach(s => {
+        entries.push({ artist: state.name, song: s.title, score: s.score, isMe: true, ref: s });
+      });
+      entries.sort((a, b) => b.score - a.score);
+      return entries.slice(0, 10).map((e, i) => {
+        const rank = i + 1;
+        if (e.isMe && rank < e.ref.peak) e.ref.peak = rank;
+        return { ...e, rank };
+      });
+    }
+
+    function resetGame() {
+      if (confirm('Delete your pop star save and start over?')) {
+        localStorage.removeItem('starlife_save_v1');
+        location.reload();
+      }
+    }
+
+    function render() {
+      if (!state) return;
+      document.getElementById('hud-avatar').textContent = state.name[0].toUpperCase();
+      document.getElementById('hud-name').textContent = state.name;
+      document.getElementById('hud-week').textContent = `Wk ${state.week}`;
+      document.getElementById('hud-ap').textContent = `${state.ap} AP`;
+      document.getElementById('hud-money').textContent = `$${fmt(state.money)}`;
+
+      document.getElementById('home-archetype').textContent = state.archetype;
+      document.getElementById('home-era').textContent = state.era;
+      document.getElementById('home-fame').textContent = Math.round(state.fame);
+      document.getElementById('home-stans').textContent = fmt(state.stans);
+      document.getElementById('home-critics').textContent = Math.round(state.critics);
+      document.getElementById('home-energy').textContent = `${Math.round(state.energy)}%`;
+
+      const latest = state.singles[0];
+      document.getElementById('home-status').textContent = latest
+        ? `Latest: "${latest.title}" (Peak #${latest.peak <= 10 ? latest.peak : '—'})`
+        : 'No active single yet — head to Studio!';
+
+      document.getElementById('feed-list').innerHTML = state.feed.map(f =>
+        `<div class="text-xs p-2.5 rounded-xl bg-white/80 border border-pink-100 leading-snug">${f}</div>`
+      ).join('');
+
+      document.getElementById('disco-list').innerHTML = state.singles.length ? state.singles.map(s => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/80 border border-purple-100">
+          <div>
+            <div class="font-bold text-xs">${s.title}</div>
+            <div class="text-[10px] text-slate-500">${s.genre} • Wk ${s.weeks}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-100 text-pink-600">Peak #${s.peak <= 10 ? s.peak : '—'}</span>
+        </div>
+      `).join('') : '<div class="text-xs text-slate-400">No singles dropped yet.</div>';
+
+      const chart = buildChart();
+      document.getElementById('chart-list').innerHTML = chart.map(c => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${c.isMe ? 'bg-pink-50 border-pink-400 shadow-sm' : 'bg-white/75 border-slate-100'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-display font-extrabold text-sm w-5 ${c.rank === 1 ? 'text-pink-600' : 'text-slate-400'}">${c.rank}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs truncate">${c.song} ${c.isMe ? '★' : ''}</div>
+              <div class="text-[10px] text-slate-500 truncate">${c.artist}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400">${Math.round(c.score)} pts</span>
+        </div>
+      `).join('');
+
+      document.getElementById('tour-list').innerHTML = TOURS.map(t => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white/80 border border-cyan-100">
+          <div>
+            <div class="font-bold text-xs">${t.name}</div>
+            <div class="text-[10px] text-slate-500">${t.desc} • Needs ${t.reqFame} Fame</div>
+          </div>
+          <button onclick="runTour('${t.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${state.fame >= t.reqFame ? 'y2k-btn-cyan' : 'bg-slate-200 text-slate-400'}">+$${fmt(t.pay)}</button>
+        </div>
+      `).join('');
+
+      document.getElementById('skills-list').innerHTML = Object.entries(state.skills).map(([k, v]) => `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-bold capitalize mb-1"><span>${k}</span><span>Lv ${v}/10</span></div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-gradient-to-r from-pink-500 to-cyan-400" style="width:${v*10}%"></div></div>
+          </div>
+          <button onclick="trainSkill('${k}')" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold y2k-chrome text-pink-600">+1</button>
+        </div>
+      `).join('');
+
+      document.getElementById('trophy-list').innerHTML = state.trophies.map(t =>
+        `<span class="px-3 py-1 rounded-full text-[11px] font-bold badge-gloss text-pink-700">🏆 ${t}</span>`
+      ).join('');
+    }
+
+    initSetup();
+  </script>
+</body>
+</html>
